@@ -1,7 +1,85 @@
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = { title: "Network" };
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { NetworkProvider, useNetwork } from "@/features/network/model/store";
+import { TopBar } from "@/features/network/components/TopBar";
+import { LeftPanel } from "@/features/network/components/LeftPanel";
+import { GraphCanvas } from "@/features/network/components/GraphCanvas";
+import { PersonSidebar } from "@/features/people/components/PersonSidebar";
+import { PersonFormDialog } from "@/features/people/components/PersonFormDialog";
+import { PersonProfileDialog } from "@/features/people/components/PersonProfileDialog";
+import { initAuth } from "@/shared/api/client";
+
+function Shell() {
+  const network = useNetwork();
+  const [openPersonForm, setOpenPersonForm] = useState(false);
+  const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
+  const [openProfile, setOpenProfile] = useState(false);
+  const [profilePersonId, setProfilePersonId] = useState<string | null>(null);
+
+  useEffect(() => {
+    initAuth();
+  }, []);
+
+  const handleCreatePerson = useCallback(() => {
+    setEditingPersonId(null);
+    setOpenPersonForm(true);
+  }, []);
+
+  const handlePersonDeleted = useCallback(() => {
+    network.selectPerson(null);
+  }, [network]);
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden">
+      <TopBar
+        onCreatePerson={handleCreatePerson}
+        onCreateRelationship={() => {}}
+        onCreateGroup={() => {}}
+        onFindPath={() => {}}
+        onOpenSettings={() => {}}
+      />
+      {network.error && (
+        <div className="px-4 py-2 flex items-center gap-2 bg-danger/10 border-b border-danger/20 text-sm text-danger">
+          <span className="material-icons text-[14px]">error</span>
+          {network.error}
+          <Button size="sm" onClick={network.refresh} variant="ghost">
+            Повторить
+          </Button>
+        </div>
+      )}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <LeftPanel onCreateGroup={() => {}} onEditGroup={() => {}} onFindPath={() => {}} />
+        <main className="relative min-w-0 flex-1 overflow-hidden">
+          <GraphCanvas onCreatePerson={handleCreatePerson} onEditRelationship={() => {}} />
+        </main>
+        {network.selectedPersonId && (
+          <PersonSidebar
+            personId={network.selectedPersonId}
+            onOpenProfile={(id) => {
+              setProfilePersonId(id);
+              setOpenProfile(true);
+            }}
+            onEditPerson={(id) => {
+              setEditingPersonId(id);
+              setOpenPersonForm(true);
+            }}
+            onAddRelationship={() => {}}
+            onDeleted={handlePersonDeleted}
+          />
+        )}
+      </div>
+      <PersonFormDialog open={openPersonForm} personId={editingPersonId ?? undefined} onClose={() => setOpenPersonForm(false)} onSaved={network.refresh} />
+      <PersonProfileDialog open={openProfile} personId={profilePersonId ?? ""} onClose={() => setOpenProfile(false)} onSaved={network.refresh} />
+    </div>
+  );
+}
 
 export default function Page() {
-  return <main className="p-4 text-ink">Network</main>;
+  return (
+    <NetworkProvider>
+      <Shell />
+    </NetworkProvider>
+  );
 }

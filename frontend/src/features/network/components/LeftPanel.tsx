@@ -1,5 +1,7 @@
 "use client";
 
+import { PeopleNav } from "@/features/people/components/PeopleNav";
+import { GroupsPanel } from "@/features/groups/components/GroupsPanel";
 import { FiltersPanel } from "@/features/network/components/FiltersPanel";
 import { useNetwork } from "@/features/network/model/store";
 
@@ -13,14 +15,8 @@ export function LeftPanel({ onCreateGroup, onEditGroup, onFindPath }: LeftPanelP
   const network = useNetwork();
   return (
     <aside className="w-80 border-r border-line bg-panel flex flex-col shrink-0 overflow-y-auto">
-      <section className="border-b border-line bg-panel p-3">
-        <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">Люди</span>
-        <span className="text-muted text-sm">Список пуст</span>
-      </section>
-      <section className="border-b border-line bg-panel p-3">
-        <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">Группы</span>
-        <span className="text-muted text-sm">Список пуст</span>
-      </section>
+      <PeopleNav onSelectPerson={(id) => network.selectPerson(id)} />
+      <GroupsPanel onCreateGroup={onCreateGroup} onEditGroup={onEditGroup} />
       <FiltersPanel onPath={onFindPath} />
     </aside>
   );
