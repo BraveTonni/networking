@@ -75,7 +75,6 @@ function Shell() {
         }}
         onEditGroup={() => {}}
         onFindPath={() => setOpenPath(true)}
-        onOpenSettings={() => setOpenSettings(true)}
       />
         <main className="relative min-w-0 flex-1 overflow-hidden">
           <GraphCanvas
@@ -98,7 +97,7 @@ function Shell() {
               setOpenPersonForm(true);
             }}
             onAddRelationship={() => {
-              setRelationshipPresetFrom(network.selectedPersonId ?? undefined);
+              setRelationshipPresetFrom(network.selectedPersonId ?? null);
               setEditingRelationshipId(null);
               setOpenRelationship(true);
             }}
