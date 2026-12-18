@@ -9,6 +9,7 @@ import { GraphCanvas } from "@/features/network/components/GraphCanvas";
 import { PersonSidebar } from "@/features/people/components/PersonSidebar";
 import { PersonFormDialog } from "@/features/people/components/PersonFormDialog";
 import { PersonProfileDialog } from "@/features/people/components/PersonProfileDialog";
+import { RelationshipDialog } from "@/features/relationships/components/RelationshipDialog";
 import { initAuth } from "@/shared/api/client";
 
 function Shell() {
@@ -17,6 +18,9 @@ function Shell() {
   const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
   const [openProfile, setOpenProfile] = useState(false);
   const [profilePersonId, setProfilePersonId] = useState<string | null>(null);
+  const [openRelationship, setOpenRelationship] = useState(false);
+  const [editingRelationshipId, setEditingRelationshipId] = useState<string | null>(null);
+  const [relationshipPresetFrom, setRelationshipPresetFrom] = useState<string | null>(null);
 
   useEffect(() => {
     initAuth();
@@ -27,6 +31,11 @@ function Shell() {
     setOpenPersonForm(true);
   }, []);
 
+  const handleCreateRelationship = useCallback(() => {
+    setEditingRelationshipId(null);
+    setOpenRelationship(true);
+  }, []);
+
   const handlePersonDeleted = useCallback(() => {
     network.selectPerson(null);
   }, [network]);
@@ -35,7 +44,7 @@ function Shell() {
     <div className="flex h-screen flex-col overflow-hidden">
       <TopBar
         onCreatePerson={handleCreatePerson}
-        onCreateRelationship={() => {}}
+        onCreateRelationship={handleCreateRelationship}
         onCreateGroup={() => {}}
         onFindPath={() => {}}
         onOpenSettings={() => {}}
@@ -52,7 +61,13 @@ function Shell() {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <LeftPanel onCreateGroup={() => {}} onEditGroup={() => {}} onFindPath={() => {}} />
         <main className="relative min-w-0 flex-1 overflow-hidden">
-          <GraphCanvas onCreatePerson={handleCreatePerson} onEditRelationship={() => {}} />
+          <GraphCanvas
+            onCreatePerson={handleCreatePerson}
+            onEditRelationship={(id) => {
+              setEditingRelationshipId(id);
+              setOpenRelationship(true);
+            }}
+          />
         </main>
         {network.selectedPersonId && (
           <PersonSidebar
@@ -65,13 +80,24 @@ function Shell() {
               setEditingPersonId(id);
               setOpenPersonForm(true);
             }}
-            onAddRelationship={() => {}}
+            onAddRelationship={() => {
+              setRelationshipPresetFrom(network.selectedPersonId ?? undefined);
+              setEditingRelationshipId(null);
+              setOpenRelationship(true);
+            }}
             onDeleted={handlePersonDeleted}
           />
         )}
       </div>
       <PersonFormDialog open={openPersonForm} personId={editingPersonId ?? undefined} onClose={() => setOpenPersonForm(false)} onSaved={network.refresh} />
       <PersonProfileDialog open={openProfile} personId={profilePersonId ?? ""} onClose={() => setOpenProfile(false)} onSaved={network.refresh} />
+      <RelationshipDialog
+        open={openRelationship}
+        relationshipId={editingRelationshipId ?? undefined}
+        presetFromId={relationshipPresetFrom ?? undefined}
+        onClose={() => setOpenRelationship(false)}
+        onSaved={network.refresh}
+      />
     </div>
   );
 }
