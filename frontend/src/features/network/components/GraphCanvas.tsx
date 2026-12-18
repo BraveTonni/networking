@@ -9,11 +9,15 @@ import { avatarDataUri } from "@/shared/lib/utils";
 
 const NODE_SIZE = 56;
 
+const GROUP_BORDER = {
+  default: "#4A5A85",
+};
+
 const defaultStyles: any[] = [
   {
     selector: "node",
     style: {
-      "background-color": "#1A2130",
+      "background-color": "#161C29",
       "background-image": "data(image)",
       "background-fit": "cover",
       "background-opacity": "data(hasAvatar)",
@@ -22,58 +26,95 @@ const defaultStyles: any[] = [
       height: NODE_SIZE,
       "border-width": 2,
       "border-color": "data(color)",
+      "border-opacity": 0.9,
       label: "data(label)",
       color: "#C9D2E3",
-      "font-size": 10,
+      "font-size": 11,
       "font-weight": 600,
       "text-valign": "bottom",
       "text-halign": "center",
-      "text-margin-y": 10,
+      "text-margin-y": 12,
       "text-wrap": "wrap",
-      "text-max-width": 100,
+      "text-max-width": 110,
+      "text-outline-color": "#0A0C11",
+      "text-outline-width": 2,
+      "text-outline-opacity": 0.85,
+      "z-index-compound": "bottom",
+    },
+  },
+  {
+    selector: "node.hovered",
+    style: { "border-width": 3, "border-color": "#6366F1", "z-index": 7 },
+  },
+  {
+    selector: "node.selected",
+    style: {
+      "border-width": 3.5,
+      "border-color": "#818CF8",
+      "z-index": 10,
     },
   },
   {
     selector: "node.dimmed",
-    style: { opacity: 0.15 },
+    style: { opacity: 0.12 },
   },
   {
     selector: "edge.dimmed",
-    style: { opacity: 0.08 },
+    style: { opacity: 0.06 },
   },
   {
     selector: "node.highlighted",
-    style: { "border-width": 3.5, "border-color": "#A5B4FC" },
+    style: { "border-width": 3.5, "border-color": "#818CF8", "z-index": 8 },
   },
   {
     selector: "edge.highlighted",
     style: {
       width: 2.5,
-      "line-color": "#7C8CF8",
+      "line-color": "#6366F1",
       label: "data(kind)",
-      "font-size": 9,
+      "font-size": 8.5,
       color: "#8E99AD",
-      "text-background-color": "#0B0E14",
-      "text-background-opacity": 1,
-      "text-background-padding": 2,
+      "text-background-color": "#0A0C11",
+      "text-background-opacity": 0.9,
+      "text-background-padding": 2.5,
       "text-rotation": "autorotate",
+      "z-index": 8,
     },
   },
   {
     selector: "node.path-highlight",
-    style: { "border-color": "#FBBF24", "border-width": 3.5 },
+    style: { "border-color": "#FBBF24", "border-width": 3.5, "z-index": 9 },
   },
   {
     selector: "edge.path-edge",
-    style: { "line-color": "#FBBF24", width: 2.5 },
+    style: { "line-color": "#FBBF24", width: 3, "z-index": 9 },
   },
   {
     selector: "node.isolated-highlight",
-    style: { "border-color": "#F87171", "border-width": 3, "border-style": "dashed" },
+    style: { "border-color": "#F87171", "border-width": 2.5, "border-style": "dashed", "z-index": 7 },
+  },
+  {
+    selector: "edge",
+    style: {
+      "curve-style": "bezier",
+      width: 1.5,
+      "line-color": "#232B3D",
+      "target-arrow-shape": "none",
+      "target-arrow-color": "#4A5A85",
+      "opacity": 0.7,
+    },
+  },
+  {
+    selector: "edge:hover",
+    style: { width: 2.5, "line-color": "#303A4E", "z-index": 6 },
   },
   {
     selector: "edge[directed = 'true']",
-    style: { "target-arrow-shape": "triangle", "line-color": "#4A5A85" },
+    style: { "target-arrow-shape": "triangle", "target-arrow-color": "#4A5A85", "line-color": "#4A5A85" },
+  },
+  {
+    selector: "edge:selected",
+    style: { width: 3, "line-color": "#818CF8", "target-arrow-color": "#818CF8", "z-index": 10 },
   },
 ];
 
@@ -88,14 +129,16 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
   const cyRef = useRef<Core | null>(null);
   const latestRef = useRef({ onEditRelationship: (id: string) => {} });
   const networkRef = useRef(network);
-  const pendingRef = useRef<Map<string, { x: number; y: number }>>(new Map());
 
   latestRef.current.onEditRelationship = onEditRelationship;
   networkRef.current = network;
 
   useEffect(() => {
+    if (!containerRef.current) {
+      return;
+    }
     const cy = cytoscape({
-      container: containerRef.current!,
+      container: containerRef.current,
       elements: [],
       style: defaultStyles,
       layout: { name: "preset" },
@@ -104,6 +147,8 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
       userPanningEnabled: true,
       boxSelectionEnabled: false,
       textureOnViewport: false,
+      hideEdgesOnViewport: false,
+      hideLabelsOnViewport: false,
     });
     cyRef.current = cy;
     (window as unknown as { __cy?: Core }).__cy = cy;
@@ -115,13 +160,20 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
       latestRef.current.onEditRelationship(event.target.id());
     });
 
-    const pendingRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+    cy.on("mouseover", "node", (event) => {
+      event.target.addClass("hovered");
+    });
+    cy.on("mouseout", "node", (event) => {
+      event.target.removeClass("hovered");
+    });
+
+    const pendingRefLocal = useRef<Map<string, { x: number; y: number }>>(new Map());
     let timerRef: ReturnType<typeof setTimeout> | null = null;
 
     const flushPositions = () => {
       timerRef = null;
-      const positions = [...pendingRef.current.entries()].map(([person_id, p]) => ({ person_id, x: p.x, y: p.y }));
-      pendingRef.current.clear();
+      const positions = [...pendingRefLocal.current.entries()].map(([person_id, p]) => ({ person_id, x: p.x, y: p.y }));
+      pendingRefLocal.current.clear();
       if (positions.length) {
         savePositions(positions).catch(() => {});
       }
@@ -130,7 +182,7 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
     cy.on("dragfree", "node", (event) => {
       const node = event.target;
       const pos = node.position();
-      pendingRef.current.set(node.id(), { x: pos.x, y: pos.y });
+      pendingRefLocal.current.set(node.id(), { x: pos.x, y: pos.y });
       if (timerRef) {
         clearTimeout(timerRef);
       }
@@ -141,8 +193,10 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
       if (timerRef) {
         clearTimeout(timerRef);
       }
-      cy.destroy();
-      cyRef.current = null;
+      if (cy) {
+        cy.destroy();
+        cyRef.current = null;
+      }
     };
   }, []);
 
@@ -301,50 +355,44 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
     cy.fit(undefined, 40);
   }, []);
 
-  if (network.loading) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center bg-base">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-          <span className="text-muted">Загрузка сети&#8230;</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (network.people.length === 0) {
-    return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-muted bg-base">
-        <span className="material-icons text-4xl opacity-20">hub</span>
-        <h2 className="mt-4 text-lg font-medium text-ink">Сеть пуста</h2>
-        <p className="text-sm">Создайте первого человека, чтобы построить граф связей.</p>
-        <Button onClick={onCreatePerson} variant="primary" className="mt-6">
-          Создать человека
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <div className="relative w-full h-full">
-      <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-        <Button size="icon" variant="secondary" onClick={zoomIn} title="Приблизить">
+      <div className="absolute bottom-5 right-5 flex flex-col gap-2">
+        <Button size="icon" variant="ghost" onClick={zoomIn} title="Приблизить">
           <span className="material-icons">zoom_in</span>
         </Button>
-        <Button size="icon" variant="secondary" onClick={zoomOut} title="Отдалить">
+        <Button size="icon" variant="ghost" onClick={zoomOut} title="Отдалить">
           <span className="material-icons">zoom_out</span>
         </Button>
-        <Button size="icon" variant="secondary" onClick={fit} title="По центру">
+        <Button size="icon" variant="ghost" onClick={fit} title="По центру">
           <span className="material-icons">center_focus_strong</span>
         </Button>
-        <Button size="icon" variant="secondary" onClick={runAutoLayout} title="Авто-компоновка">
+        <Button size="icon" variant="ghost" onClick={runAutoLayout} title="Авто-компоновка">
           <span className="material-icons">view_comfy</span>
         </Button>
-        <Button size="icon" variant="secondary" onClick={resetLayout} title="Сброс позиций">
+        <Button size="icon" variant="ghost" onClick={resetLayout} title="Сброс позиций">
           <span className="material-icons">restart_alt</span>
         </Button>
       </div>
       <div ref={containerRef} className="absolute inset-0 bg-base" />
+      {network.loading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-base">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-8 w-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+            <span className="text-muted">Загрузка сети&#8230;</span>
+          </div>
+        </div>
+      )}
+      {!network.loading && network.people.length === 0 && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-mutedSoft bg-base pointer-events-none">
+          <span className="material-icons text-5xl opacity-10">hub</span>
+          <h2 className="mt-5 text-lg font-medium text-ink">Сеть пуста</h2>
+          <p className="text-sm">Создайте первого человека, чтобы построить граф связей.</p>
+          <Button onClick={onCreatePerson} variant="primary" className="mt-7">
+            Создать человека
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
