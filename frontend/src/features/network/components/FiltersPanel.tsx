@@ -32,9 +32,9 @@ export function FiltersPanel({ onPath }: FiltersPanelProps) {
   };
 
   return (
-    <section className="border-b border-line bg-panel p-3">
-      <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">Фильтры</span>
-      <div className="space-y-3">
+    <section className="border-b border-line bg-panel p-4">
+      <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block mb-2.5">Фильтры</span>
+      <div className="space-y-2.5">
         <Select
           value={network.relationshipKindFilter}
           onValueChange={(kind) => network.setRelationshipKindFilter(kind)}
@@ -63,12 +63,16 @@ export function FiltersPanel({ onPath }: FiltersPanelProps) {
           <Button size="sm" variant="outline" onClick={showIsolated} disabled={isolatedLoading}>
             {isolatedLoading ? "…" : network.isolatedIds ? "Скрыть изолированных" : "Показать изолированных"}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => {
-            network.setHiddenGroupIds([]);
-            network.setRelationshipKindFilter("all");
-            network.setFieldFilter("all");
-            network.setIsolatedIds(null);
-          }}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              network.setHiddenGroupIds([]);
+              network.setRelationshipKindFilter("all");
+              network.setFieldFilter("all");
+              network.setIsolatedIds(null);
+            }}
+          >
             Сброс
           </Button>
         </div>

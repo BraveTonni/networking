@@ -34,14 +34,14 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <Label htmlFor="api-token">Bearer-токен API</Label>
             <Input id="api-token" type="password" value={token} onChange={(e) => setToken(e.currentTarget.value)} />
           </div>
-          <p className="text-[11px] text-muted">
+          <p className="text-[10px] text-mutedSoft leading-relaxed">
             Оставьте пустым, если токен на сервере не configured. Токен хранится в локальном хранилище браузера.
           </p>
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Закрыть
             </Button>
-            <Button type="button" onClick={handleSave}>
+            <Button type="button" onClick={handleSave} className="h-10">
               Сохранить
             </Button>
           </div>

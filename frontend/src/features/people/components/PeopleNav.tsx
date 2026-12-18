@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { initials } from "@/shared/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useNetwork } from "@/features/network/model/store";
 
 interface PeopleNavProps {
@@ -31,12 +32,12 @@ export function PeopleNav({ onSelectPerson }: PeopleNavProps) {
   }
 
   return (
-    <section className="border-b border-line bg-panel p-3">
-      <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">Люди</span>
+    <section className="border-b border-line bg-panel p-4">
+      <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block mb-2.5">Люди</span>
       <Input placeholder="Поиск людей" value={query} onChange={(e) => setQuery(e.currentTarget.value)} className="mb-3" />
-      <div className="max-h-44 overflow-y-auto space-y-1">
+      <div className="max-h-[260px] overflow-y-auto space-y-0.5">
         {filtered.length === 0 ? (
-          <div className="text-[11px] text-muted p-2">Нет совпадений</div>
+          <div className="text-[11px] text-mutedSoft text-center py-3">Нет совпадений</div>
         ) : (
           filtered.map((person) => {
             const selected = person.id === network.selectedPersonId;
@@ -45,13 +46,13 @@ export function PeopleNav({ onSelectPerson }: PeopleNavProps) {
                 key={person.id}
                 onClick={() => onSelectPerson(person.id)}
                 className={cn(
-                  "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors",
+                  "w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition-colors",
                   selected
                     ? "bg-accent/10 text-accent border border-accent/50"
                     : "text-muted hover:text-ink hover:bg-raised/50"
                 )}
               >
-                <div className="shrink-0 rounded-full overflow-hidden" style={{ width: 24, height: 24 }}>
+                <div className="shrink-0 rounded-xl overflow-hidden" style={{ width: 26, height: 26 }}>
                   {person.avatar_url ? (
                     <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -64,6 +65,9 @@ export function PeopleNav({ onSelectPerson }: PeopleNavProps) {
                   <div className="text-xs font-medium text-ink truncate">{person.display_name}</div>
                   {person.field ? <div className="text-[10px] text-muted truncate">{person.field}</div> : null}
                 </div>
+                <Badge variant={selected ? "accent" : "subtle"} className="shrink-0 text-[9px]">
+                  {person.groups?.length ?? 0}
+                </Badge>
               </button>
             );
           })

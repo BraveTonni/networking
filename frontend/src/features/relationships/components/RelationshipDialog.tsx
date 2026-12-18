@@ -110,7 +110,7 @@ export function RelationshipDialog({ open, relationshipId, presetFromId, onClose
         title={mode === "create" ? "Новая связь" : "Редактирование связи"}
         description={mode === "edit" ? (rel ? `${rel.from_person_id} \u2194 ${rel.to_person_id}` : undefined) : undefined}
       >
-        <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="space-y-4 max-h-[65vh] overflow-y-auto">
           <div className="space-y-2">
             <Label htmlFor="from_person_id">От</Label>
             <Select value={form.from_person_id} onValueChange={(id) => setForm({ ...form, from_person_id: id })}>
@@ -129,20 +129,18 @@ export function RelationshipDialog({ open, relationshipId, presetFromId, onClose
           </div>
           <div className="space-y-2">
             <Label htmlFor="kind">Тип связи</Label>
-            <div className="relative">
-              <input
-                id="kind"
-                list="kind-presets"
-                value={form.kind}
-                onChange={(e) => setForm({ ...form, kind: e.currentTarget.value })}
-                className="h-9 w-full rounded-lg border border-line bg-raised px-3 text-sm text-ink outline-none focus:border-accent"
-              />
-              <datalist id="kind-presets">
-                {RELATIONSHIP_KIND_PRESETS.map((kind) => (
-                  <option key={kind} value={kind}>{kind}</option>
-                ))}
-              </datalist>
-            </div>
+            <input
+              id="kind"
+              list="kind-presets"
+              value={form.kind}
+              onChange={(e) => setForm({ ...form, kind: e.currentTarget.value })}
+              className="h-9 w-full rounded-xl border border-line bg-raised px-3 text-sm text-ink outline-none focus:border-accent focus-visible:ring-1 focus-visible:ring-accent"
+            />
+            <datalist id="kind-presets">
+              {RELATIONSHIP_KIND_PRESETS.map((kind) => (
+                <option key={kind} value={kind}>{kind}</option>
+              ))}
+            </datalist>
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Описание</Label>
@@ -155,14 +153,16 @@ export function RelationshipDialog({ open, relationshipId, presetFromId, onClose
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Checkbox id="is_directed" checked={form.is_directed} onCheckedChange={(checked) => setForm({ ...form, is_directed: checked })} />
-              <Label htmlFor="is_directed">Направленная связь (от первого ко второму)</Label>
+              <Label htmlFor="is_directed" className="mb-0">
+                Направленная связь (от первого ко второму)
+              </Label>
             </div>
           </div>
-          <div className="flex justify-end gap-2 pt-4">
+          <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Отмена
             </Button>
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" disabled={saving} className="h-10">
               {saving ? "…" : mode === "create" ? "Создать" : "Сохранить"}
             </Button>
           </div>

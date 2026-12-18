@@ -49,7 +49,7 @@ export function PathDialog({ open, onClose, onHighlight }: PathDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent title="Поиск пути между людьми">
-        <form onSubmit={(e) => { e.preventDefault(); findPath(); }} className="space-y-4 max-h-[60vh] overflow-y-auto">
+        <form onSubmit={(e) => { e.preventDefault(); findPath(); }} className="space-y-4 max-h-[65vh] overflow-y-auto">
           <div className="space-y-2">
             <Label htmlFor="path-from">От кого</Label>
             <Select id="path-from" value={fromId} onValueChange={setFromId}>
@@ -67,29 +67,31 @@ export function PathDialog({ open, onClose, onHighlight }: PathDialogProps) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Button type="submit" variant="primary" disabled={loading || !fromId || !toId || fromId === toId}>
+            <Button type="submit" variant="primary" disabled={loading || !fromId || !toId || fromId === toId} className="w-full h-10">
               {loading ? "Поиск…" : "Найти путь"}
             </Button>
           </div>
           {result && (
-            <div className="border border-line rounded-lg p-3 space-y-2">
+            <div className="border border-line rounded-xl p-3 space-y-2">
               {result.found ? (
                 <>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted">Путь ({result.distance} переход{result.distance === 1 ? "я" : "й"})</span>
+                    <span className="text-[10px] font-semibold text-muted uppercase tracking-wider">
+                      Путь ({result.distance} переход{result.distance === 1 ? "я" : "й"})
+                    </span>
                   </div>
                   <div className="space-y-2">
                     {result.people.map((person: any, index: number) => (
                       <div key={person.id} className="flex items-center gap-2">
                         {index > 0 && (
-                          <span className="text-muted text-[10px]">\u2192</span>
+                          <span className="text-mutedSoft text-[10px]">\u2192</span>
                         )}
                         <div className="flex items-center gap-1.5">
-                          <span className="shrink-0 rounded-full overflow-hidden" style={{ width: 18, height: 18 }}>
+                          <span className="shrink-0 rounded-xl overflow-hidden" style={{ width: 18, height: 18 }}>
                             {person.avatar_url ? (
                               <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "#1A2130" }}>
+                              <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "#161C29" }}>
                                 <span className="text-[9px] font-semibold text-white">{person.display_name.split(/\s+/).map((p: string) => p[0]).join("")}</span>
                               </div>
                             )}
@@ -97,7 +99,7 @@ export function PathDialog({ open, onClose, onHighlight }: PathDialogProps) {
                           <span className="text-sm text-ink">{person.display_name}</span>
                         </div>
                         {index < result.people.length - 1 && (
-                          <span className="text-[10px] text-muted">{result.relationships[index]?.kind ?? "\u2014"}</span>
+                          <span className="text-[10px] text-mutedSoft">{result.relationships[index]?.kind ?? "\u2014"}</span>
                         )}
                       </div>
                     ))}
@@ -107,7 +109,7 @@ export function PathDialog({ open, onClose, onHighlight }: PathDialogProps) {
                   </Button>
                 </>
               ) : (
-                <span className="text-muted text-sm">Путь не найден: люди не связаны сетью знакомств.</span>
+                <span className="text-mutedSoft text-sm">Путь не найден: люди не связаны сетью знакомств.</span>
               )}
             </div>
           )}

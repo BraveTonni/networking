@@ -126,18 +126,20 @@ export function PersonProfileDialog({ open, personId, onClose, onSaved }: Person
     (r) => r.from_person_id === personId || r.to_person_id === personId
   );
 
+  const person = network.people.find((p) => p.id === personId);
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent title="Профиль" description={network.people.find((p) => p.id === personId)?.display_name}>
+      <DialogContent title="Профиль" description={person?.display_name}>
         <Tabs value={tab} onValueChange={(value) => setTab(value as string)}>
-          <TabsList className="gap-2">
+          <TabsList className="gap-1">
             <TabsTrigger value="dossier">Досье</TabsTrigger>
             <TabsTrigger value="interactions">Взаимодействия</TabsTrigger>
             <TabsTrigger value="relationships">Связи</TabsTrigger>
           </TabsList>
           <TabsContent value="dossier" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted uppercase tracking-wider">Markdown-досье</span>
+              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider">Markdown-досье</span>
               <div className="flex gap-2">
                 {!editing ? (
                   <Button size="sm" onClick={() => setEditing(true)}>
@@ -152,7 +154,7 @@ export function PersonProfileDialog({ open, personId, onClose, onSaved }: Person
                     }}>
                       Отмена
                     </Button>
-                    <Button size="sm" onClick={handleSaveDocument} disabled={!dirty || saving}>
+                    <Button size="sm" onClick={handleSaveDocument} disabled={!dirty || saving} className="h-9">
                       {saving ? "…" : "Сохранить"}
                     </Button>
                   </>
@@ -166,7 +168,7 @@ export function PersonProfileDialog({ open, personId, onClose, onSaved }: Person
                   setDraft(e.currentTarget.value);
                   setDirty(e.currentTarget.value !== document);
                 }}
-                className="font-mono text-sm h-[50vh]"
+                className="font-mono text-sm h-[50vh] text-ink"
               />
             ) : (
               <div className="prose prose-invert prose-sm max-w-none text-ink">
@@ -175,25 +177,29 @@ export function PersonProfileDialog({ open, personId, onClose, onSaved }: Person
             )}
           </TabsContent>
           <TabsContent value="interactions" className="space-y-4">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">История взаимодействий</span>
-            <div className="space-y-3">
-              {interactions.length === 0 && <span className="text-muted text-sm">Записей нет</span>}
+            <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block mb-2">История взаимодействий</span>
+            <div className="space-y-0">
+              {interactions.length === 0 && (
+                <div className="rounded-lg border border-line bg-panel p-3 text-center">
+                  <span className="text-mutedSoft text-sm">Записей нет</span>
+                </div>
+              )}
               {interactions.map((item) => (
-                <div key={item.id} className="border-b border-line/50 pb-3 last:border-0">
+                <div key={item.id} className="border-b border-line/40 pb-3 last:border-0 last:pb-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge>{INTERACTION_KIND_LABELS[item.kind] ?? item.kind}</Badge>
-                    <span className="text-[10px] text-muted">{formatDateTime(item.occurred_at)}</span>
+                    <Badge variant="default">{INTERACTION_KIND_LABELS[item.kind] ?? item.kind}</Badge>
+                    <span className="text-[10px] text-mutedSoft">{formatDateTime(item.occurred_at)}</span>
                   </div>
                   <div className="text-sm text-ink">{item.summary}</div>
                   {item.notes && <div className="text-sm text-muted mt-1">{item.notes}</div>}
-                  <button onClick={() => handleDeleteInteraction(item.id)} className="text-xs text-danger mt-1">
+                  <button onClick={() => handleDeleteInteraction(item.id)} className="text-[10px] text-danger mt-1">
                     Удалить
                   </button>
                 </div>
               ))}
             </div>
             <div className="border border-line rounded-lg p-3 space-y-3">
-              <span className="text-[10px] font-semibold text-muted">Новая запись</span>
+              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider">Новая запись</span>
               <div className="grid grid-cols-2 gap-3">
                 <Select value={newInteraction.kind} onValueChange={(kind) => setNewInteraction({ ...newInteraction, kind })}>
                   {[
@@ -224,26 +230,28 @@ export function PersonProfileDialog({ open, personId, onClose, onSaved }: Person
                 rows={2}
                 placeholder="Заметки"
               />
-              <Button onClick={handleAddInteraction} disabled={interactionLoading || !newInteraction.summary.trim()}>
+              <Button onClick={handleAddInteraction} disabled={interactionLoading || !newInteraction.summary.trim()} className="h-9 w-fit">
                 {interactionLoading ? "…" : "Добавить"}
               </Button>
             </div>
           </TabsContent>
           <TabsContent value="relationships" className="space-y-4">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">Связи этого человека</span>
+            <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block mb-2">Связи этого человека</span>
             {personRelations.length === 0 ? (
-              <span className="text-muted text-sm">Связей нет</span>
+              <div className="rounded-lg border border-line bg-panel p-3 text-center">
+                <span className="text-mutedSoft text-sm">Связей нет</span>
+              </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {personRelations.map((r) => {
                   const other = network.people.find((p) => p.id === (r.from_person_id === personId ? r.to_person_id : r.from_person_id));
                   return (
                     <div key={r.id} className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <span className="text-sm text-ink truncate block">{other ? other.display_name : "\u2014"}</span>
-                        <span className="text-[10px] text-muted">{r.kind}</span>
+                        <span className="text-[10px] text-mutedSoft">{r.kind}</span>
                       </div>
-                      <Button size="sm" onClick={() => api.del(`/relationships/${r.id}`).then(() => network.refresh())} variant="danger">
+                      <Button size="sm" onClick={() => api.del(`/relationships/${r.id}`).then(() => network.refresh())} variant="danger" className="h-8 px-2.5">
                         Удалить
                       </Button>
                     </div>

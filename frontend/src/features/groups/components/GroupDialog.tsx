@@ -87,7 +87,7 @@ export function GroupDialog({ open, groupId, onClose, onSaved }: GroupDialogProp
                 type="color"
                 value={form.color}
                 onChange={(e) => setForm({ ...form, color: e.currentTarget.value })}
-                className="h-9 w-9 rounded-lg border-0 bg-transparent cursor-pointer"
+                className="h-8 w-8 rounded-xl border-0 bg-transparent cursor-pointer"
               />
               <div className="flex flex-wrap gap-1.5">
                 {COLOR_PRESET.map((color) => (
@@ -95,18 +95,18 @@ export function GroupDialog({ open, groupId, onClose, onSaved }: GroupDialogProp
                     key={color}
                     type="button"
                     onClick={() => setForm({ ...form, color })}
-                    className={`w-6 h-6 rounded-full border border-white/50 shadow-sm ${form.color === color ? "ring-2 ring-offset-2 ring-accent" : ""}`}
+                    className={`w-7 h-7 rounded-xl border border-white/10 shadow-sm transition-transform hover:scale-110 ${form.color === color ? "ring-1 ring-accent ring-offset-1 ring-offset-base" : ""}`}
                     style={{ backgroundColor: color }}
                   />
                 ))}
               </div>
             </div>
           </div>
-          <div className="flex justify-end gap-2 pt-4">
+          <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Отмена
             </Button>
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" disabled={saving} className="h-10">
               {saving ? "…" : mode === "create" ? "Создать" : "Сохранить"}
             </Button>
           </div>

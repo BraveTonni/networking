@@ -161,64 +161,71 @@ export function PersonFormDialog({ open, personId, onClose, onSaved }: PersonFor
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent title={mode === "create" ? "Новый человек" : "Редактирование"} description={mode === "edit" ? person?.display_name : undefined}>
-        <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="display_name">Отображаемое имя *</Label>
-              <Input id="display_name" required value={form.display_name} onChange={(e) => handleChange("display_name", e.currentTarget.value)} />
+        <form onSubmit={handleSubmit} className="space-y-5 max-h-[70vh] overflow-y-auto">
+          <section className="space-y-2">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="display_name">Отображаемое имя</Label>
+                <Input id="display_name" required value={form.display_name} onChange={(e) => handleChange("display_name", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="first_name">Имя</Label>
+                <Input id="first_name" value={form.first_name} onChange={(e) => handleChange("first_name", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="last_name">Фамилия</Label>
+                <Input id="last_name" value={form.last_name} onChange={(e) => handleChange("last_name", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" value={form.email} onChange={(e) => handleChange("email", e.currentTarget.value)} />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="first_name">Имя</Label>
-              <Input id="first_name" value={form.first_name} onChange={(e) => handleChange("first_name", e.currentTarget.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="last_name">Фамилия</Label>
-              <Input id="last_name" value={form.last_name} onChange={(e) => handleChange("last_name", e.currentTarget.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Телефон</Label>
-              <Input id="phone" value={form.phone} onChange={(e) => handleChange("phone", e.currentTarget.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={form.email} onChange={(e) => handleChange("email", e.currentTarget.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="telegram">Telegram</Label>
-              <Input id="telegram" value={form.telegram} onChange={(e) => handleChange("telegram", e.currentTarget.value)} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="workplace">Место работы</Label>
-              <Input id="workplace" value={form.workplace} onChange={(e) => handleChange("workplace", e.currentTarget.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="position">Должность</Label>
-              <Input id="position" value={form.position} onChange={(e) => handleChange("position", e.currentTarget.value)} />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="phone">Телефон</Label>
+                <Input id="phone" value={form.phone} onChange={(e) => handleChange("phone", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="telegram">Telegram</Label>
+                <Input id="telegram" value={form.telegram} onChange={(e) => handleChange("telegram", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="workplace">Место работы</Label>
+                <Input id="workplace" value={form.workplace} onChange={(e) => handleChange("workplace", e.currentTarget.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="position">Должность</Label>
+                <Input id="position" value={form.position} onChange={(e) => handleChange("position", e.currentTarget.value)} />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="field">Сфера деятельности</Label>
               <Input id="field" value={form.field} onChange={(e) => handleChange("field", e.currentTarget.value)} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="acquaintance_date">Дата знакомства</Label>
-              <Input id="acquaintance_date" type="date" value={form.acquaintance_date} onChange={(e) => handleChange("acquaintance_date", e.currentTarget.value)} />
-            </div>
-          </div>
-          <div className="space-y-2">
+          </section>
+
+          <section className="border-t border-line pt-4 space-y-2">
+            <Label htmlFor="acquaintance_date">Дата знакомства</Label>
+            <Input id="acquaintance_date" type="date" value={form.acquaintance_date} onChange={(e) => handleChange("acquaintance_date", e.currentTarget.value)} />
+          </section>
+
+          <section className="space-y-2">
             <Label htmlFor="acquaintance_source">Источник знакомства</Label>
             <Input id="acquaintance_source" value={form.acquaintance_source} onChange={(e) => handleChange("acquaintance_source", e.currentTarget.value)} />
-          </div>
-          <div className="space-y-2">
+          </section>
+
+          <section className="space-y-2">
             <Label htmlFor="summary">Краткое описание</Label>
             <Textarea id="summary" rows={3} value={form.summary} onChange={(e) => handleChange("summary", e.currentTarget.value)} />
-          </div>
-          <div className="space-y-2">
+          </section>
+
+          <section className="space-y-2">
             <Label htmlFor="social_links">Социальные сети (каждая строка: Название: ссылка)</Label>
             <Textarea id="social_links" rows={3} value={form.social_links} onChange={(e) => handleChange("social_links", e.currentTarget.value)} />
-          </div>
-          <div className="space-y-2">
+          </section>
+
+          <section className="space-y-2">
             <Label htmlFor="avatar">Аватар</Label>
             <input
               id="avatar"
@@ -226,26 +233,31 @@ export function PersonFormDialog({ open, personId, onClose, onSaved }: PersonFor
               type="file"
               accept="image/png, image/jpeg, image/webp"
               onChange={handleAvatarChange}
-              className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-accent file:text-white"
+              className="block w-full text-sm text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-accent file:text-white"
             />
-            {avatarFile && <div className="text-xs text-muted">Выбрано: {avatarFile.name}</div>}
+            {avatarFile && <div className="text-[10px] text-mutedSoft">Выбрано: {avatarFile.name}</div>}
             {mode === "edit" && person?.avatar_url && (
               <div className="flex items-center gap-2">
                 <img src={person.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
-                <Button size="sm" variant="danger" onClick={() => setAvatarFile(null)}>Убрать файл</Button>
+                <Button size="sm" variant="danger" onClick={() => setAvatarFile(null)}>
+                  Убрать файл
+                </Button>
               </div>
             )}
-          </div>
-          <div className="space-y-2">
+          </section>
+
+          <section className="border-t border-line pt-4 space-y-2">
             <div className="flex items-center gap-2">
               <Checkbox id="is_self" checked={form.is_self} onCheckedChange={(checked) => handleChange("is_self", checked)} />
-              <Label htmlFor="is_self">Это я (пользователь системы)</Label>
+              <Label htmlFor="is_self" className="mb-0">
+                Это я (пользователь системы)
+              </Label>
             </div>
             <div>
               <Label htmlFor="groups">Группы</Label>
-              <div className="max-h-32 overflow-y-auto border border-line rounded-lg p-2 space-y-1.5">
+              <div className="max-h-40 overflow-y-auto border border-line rounded-lg p-2 space-y-1.5">
                 {network.groups.map((group) => (
-                  <label key={group.id} className="flex items-center gap-2 cursor-pointer">
+                  <label key={group.id} className="flex items-center gap-2 cursor-pointer text-sm">
                     <Checkbox
                       id={`group-${group.id}`}
                       checked={form.group_ids.includes(group.id)}
@@ -256,17 +268,18 @@ export function PersonFormDialog({ open, personId, onClose, onSaved }: PersonFor
                         );
                       }}
                     />
-                    <span className="text-sm">{group.name}</span>
+                    <span className="text-ink">{group.name}</span>
                   </label>
                 ))}
               </div>
             </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-4">
+          </section>
+
+          <div className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Отмена
             </Button>
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" disabled={saving} className="h-10">
               {saving ? "Сохранение…" : mode === "create" ? "Создать" : "Сохранить"}
             </Button>
           </div>

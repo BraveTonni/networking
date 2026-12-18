@@ -19,9 +19,9 @@ export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, on
     <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-4 shrink-0 z-20">
       <div className="flex items-center gap-3">
         <span className="material-icons text-accent">hub</span>
-        <span className="font-semibold text-ink">Network</span>
+        <span className="font-semibold text-ink tracking-tight">Network</span>
       </div>
-      <div className="flex-1 max-w-2xl">
+      <div className="flex-1 max-w-3xl">
         <GlobalSearch
           onSelectPerson={(id) => network.selectPerson(id)}
           onSelectGroup={(id) => {
@@ -30,16 +30,16 @@ export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, on
         />
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="primary" onClick={onCreatePerson}>
-          <span className="material-icons">person_add</span> Человек
+        <Button variant="primary" onClick={onCreatePerson} className="h-10 px-3">
+          <span className="material-icons mr-1.5 text-[16px]">person_add</span> Человек
         </Button>
-        <Button onClick={onCreateRelationship}>
-          <span className="material-icons">link</span> Связь
+        <Button onClick={onCreateRelationship} className="h-10 px-3" disabled={network.people.length < 2}>
+          <span className="material-icons mr-1.5 text-[16px]">link</span> Связь
         </Button>
-        <Button onClick={onCreateGroup}>
-          <span className="material-icons">group</span> Группа
+        <Button onClick={onCreateGroup} className="h-10 px-3">
+          <span className="material-icons mr-1.5 text-[16px]">group</span> Группа
         </Button>
-        <Button onClick={onFindPath} size="icon" title="Поиск пути между людьми">
+        <Button onClick={onFindPath} size="icon" title="Поиск пути между людьми" disabled={network.people.length < 2}>
           <span className="material-icons">route</span>
         </Button>
         <Button onClick={onOpenSettings} size="icon" title="Настройки">

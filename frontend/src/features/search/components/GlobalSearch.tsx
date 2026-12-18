@@ -56,7 +56,7 @@ export function GlobalSearch({ onSelectPerson, onSelectGroup }: GlobalSearchProp
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && results && (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border border-line bg-panel shadow-lg max-h-80 overflow-y-auto">
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-line bg-panel shadow-2xl max-h-80 overflow-y-auto">
           {results.people.length > 0 && (
             <div className="px-2 pt-2">
               <span className="text-[10px] font-semibold text-muted block mb-1 px-2">Люди</span>
@@ -67,13 +67,13 @@ export function GlobalSearch({ onSelectPerson, onSelectGroup }: GlobalSearchProp
                     setOpen(false);
                     onSelectPerson(person.id);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-raised"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm rounded-lg transition-colors hover:bg-raised"
                 >
-                  <div className="shrink-0 rounded-full overflow-hidden" style={{ width: 20, height: 20 }}>
+                  <div className="shrink-0 rounded-xl overflow-hidden" style={{ width: 20, height: 20 }}>
                     {person.avatar_url ? (
                       <img src={person.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "#1A2130" }}>
+                      <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "#161C29" }}>
                         <span className="text-[10px] font-semibold text-white">{initials(person.display_name)}</span>
                       </div>
                     )}
@@ -93,7 +93,7 @@ export function GlobalSearch({ onSelectPerson, onSelectGroup }: GlobalSearchProp
                     setOpen(false);
                     onSelectGroup(group.id);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-raised"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm rounded-lg transition-colors hover:bg-raised"
                 >
                   <span className="shrink-0 rounded-full" style={{ width: 10, height: 10, backgroundColor: group.color }} />
                   <span className="text-ink truncate min-w-0">{group.name}</span>
@@ -111,12 +111,12 @@ export function GlobalSearch({ onSelectPerson, onSelectGroup }: GlobalSearchProp
                     setOpen(false);
                     onSelectPerson(doc.person_id);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-raised"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm rounded-lg transition-colors hover:bg-raised"
                 >
-                  <span className="material-icons text-[14px] text-muted">description</span>
+                  <span className="material-icons text-[14px] text-mutedSoft">description</span>
                   <div className="min-w-0 flex-1">
                     <span className="text-ink text-sm truncate">{doc.person_name}</span>
-                    <span className="text-[10px] text-muted truncate">{doc.excerpt}</span>
+                    <span className="text-[10px] text-mutedSoft truncate">{doc.excerpt}</span>
                   </div>
                 </button>
               ))}
