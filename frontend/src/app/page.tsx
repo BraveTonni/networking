@@ -11,6 +11,7 @@ import { PersonFormDialog } from "@/features/people/components/PersonFormDialog"
 import { PersonProfileDialog } from "@/features/people/components/PersonProfileDialog";
 import { RelationshipDialog } from "@/features/relationships/components/RelationshipDialog";
 import { GroupDialog } from "@/features/groups/components/GroupDialog";
+import { PathDialog } from "@/features/analysis/components/PathDialog";
 import { initAuth } from "@/shared/api/client";
 
 function Shell() {
@@ -24,6 +25,7 @@ function Shell() {
   const [relationshipPresetFrom, setRelationshipPresetFrom] = useState<string | null>(null);
   const [openGroup, setOpenGroup] = useState(false);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [openPath, setOpenPath] = useState(false);
 
   useEffect(() => {
     initAuth();
@@ -70,7 +72,7 @@ function Shell() {
           setOpenGroup(true);
         }}
         onEditGroup={() => {}}
-        onFindPath={() => {}}
+        onFindPath={() => setOpenPath(true)}
       />
         <main className="relative min-w-0 flex-1 overflow-hidden">
           <GraphCanvas
@@ -111,6 +113,7 @@ function Shell() {
         onSaved={network.refresh}
       />
       <GroupDialog open={openGroup} groupId={editingGroupId ?? undefined} onClose={() => setOpenGroup(false)} onSaved={network.refresh} />
+      <PathDialog open={openPath} onClose={() => setOpenPath(false)} onHighlight={(path) => { network.setHighlightPath(path); setOpenPath(false); }} />
     </div>
   );
 }
