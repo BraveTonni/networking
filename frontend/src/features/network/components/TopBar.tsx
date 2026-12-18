@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useNetwork } from "@/features/network/model/store";
 import { GlobalSearch } from "@/features/search/components/GlobalSearch";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 interface TopBarProps {
   onCreatePerson: () => void;
@@ -45,6 +46,7 @@ export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, on
         <Button onClick={onOpenSettings} size="icon" title="Настройки">
           <span className="material-icons">settings</span>
         </Button>
+        <ThemeToggle />
       </div>
     </header>
   );

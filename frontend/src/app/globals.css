@@ -40,6 +40,54 @@ body {
   background: transparent;
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="light"] .bg-base {
+  background-color: #F7F8FA !important;
+}
+[data-theme="light"] .bg-panel {
+  background-color: #FFFFFF !important;
+}
+[data-theme="light"] .bg-raised {
+  background-color: #F2F4F8 !important;
+}
+[data-theme="light"] .border-line {
+  border-color: #E2E6EE !important;
+}
+[data-theme="light"] .text-ink {
+  color: #1A1D23 !important;
+}
+[data-theme="light"] .text-muted {
+  color: #667085 !important;
+}
+[data-theme="light"] .text-mutedSoft {
+  color: #9AA5B1 !important;
+}
+[data-theme="light"] .text-accent {
+  color: #4F46E5 !important;
+}
+[data-theme="light"] .text-danger {
+  color: #DC2626 !important;
+}
+[data-theme="light"] .text-success {
+  color: #059669 !important;
+}
+[data-theme="light"] .text-warning {
+  color: #B45309 !important;
+}
+[data-theme="light"] .bg-accent {
+  background-color: #4F46E5 !important;
+}
+[data-theme="light"] .prose-invert {
+  color: #1A1D23 !important;
+}
+[data-theme="light"] .prose-invert code {
+  background-color: #F2F4F8 !important;
+  color: #1A1D23 !important;
+}
+
 .material-icons {
   font-family: "Material Icons";
   font-weight: normal;
