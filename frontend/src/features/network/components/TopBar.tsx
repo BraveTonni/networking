@@ -1,0 +1,44 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useNetwork } from "@/features/network/model/store";
+
+interface TopBarProps {
+  onCreatePerson: () => void;
+  onCreateRelationship: () => void;
+  onCreateGroup: () => void;
+  onFindPath: () => void;
+  onOpenSettings: () => void;
+}
+
+export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, onFindPath, onOpenSettings }: TopBarProps) {
+  return (
+    <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-4 shrink-0 z-20">
+      <div className="flex items-center gap-3">
+        <span className="material-icons text-accent">hub</span>
+        <span className="font-semibold text-ink">Network</span>
+      </div>
+      <div className="flex-1 max-w-2xl">
+        <Input placeholder="Поиск людей, групп, досье" className="h-9" />
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="primary" onClick={onCreatePerson}>
+          <span className="material-icons">person_add</span> Человек
+        </Button>
+        <Button onClick={onCreateRelationship}>
+          <span className="material-icons">link</span> Связь
+        </Button>
+        <Button onClick={onCreateGroup}>
+          <span className="material-icons">group</span> Группа
+        </Button>
+        <Button onClick={onFindPath} size="icon" title="Поиск пути между людьми">
+          <span className="material-icons">route</span>
+        </Button>
+        <Button onClick={onOpenSettings} size="icon" title="Настройки">
+          <span className="material-icons">settings</span>
+        </Button>
+      </div>
+    </header>
+  );
+}
