@@ -129,6 +129,8 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
   const cyRef = useRef<Core | null>(null);
   const latestRef = useRef({ onEditRelationship: (id: string) => {} });
   const networkRef = useRef(network);
+  const pendingRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   latestRef.current.onEditRelationship = onEditRelationship;
   networkRef.current = network;
@@ -167,13 +169,10 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
       event.target.removeClass("hovered");
     });
 
-    const pendingRefLocal = useRef<Map<string, { x: number; y: number }>>(new Map());
-    let timerRef: ReturnType<typeof setTimeout> | null = null;
-
     const flushPositions = () => {
-      timerRef = null;
-      const positions = [...pendingRefLocal.current.entries()].map(([person_id, p]) => ({ person_id, x: p.x, y: p.y }));
-      pendingRefLocal.current.clear();
+      timerRef.current = null;
+      const positions = [...pendingRef.current.entries()].map(([person_id, p]) => ({ person_id, x: p.x, y: p.y }));
+      pendingRef.current.clear();
       if (positions.length) {
         savePositions(positions).catch(() => {});
       }
@@ -182,16 +181,16 @@ export function GraphCanvas({ onCreatePerson, onEditRelationship }: GraphCanvasP
     cy.on("dragfree", "node", (event) => {
       const node = event.target;
       const pos = node.position();
-      pendingRefLocal.current.set(node.id(), { x: pos.x, y: pos.y });
-      if (timerRef) {
-        clearTimeout(timerRef);
+      pendingRef.current.set(node.id(), { x: pos.x, y: pos.y });
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
       }
-      timerRef = setTimeout(flushPositions, 800);
+      timerRef.current = setTimeout(flushPositions, 800);
     });
 
     return () => {
-      if (timerRef) {
-        clearTimeout(timerRef);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
       }
       if (cy) {
         cy.destroy();
