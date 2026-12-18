@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useNetwork } from "@/features/network/model/store";
+import { GlobalSearch } from "@/features/search/components/GlobalSearch";
 
 interface TopBarProps {
   onCreatePerson: () => void;
@@ -13,6 +13,8 @@ interface TopBarProps {
 }
 
 export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, onFindPath, onOpenSettings }: TopBarProps) {
+  const network = useNetwork();
+
   return (
     <header className="h-14 border-b border-line bg-panel flex items-center justify-between px-4 shrink-0 z-20">
       <div className="flex items-center gap-3">
@@ -20,7 +22,12 @@ export function TopBar({ onCreatePerson, onCreateRelationship, onCreateGroup, on
         <span className="font-semibold text-ink">Network</span>
       </div>
       <div className="flex-1 max-w-2xl">
-        <Input placeholder="Поиск людей, групп, досье" className="h-9" />
+        <GlobalSearch
+          onSelectPerson={(id) => network.selectPerson(id)}
+          onSelectGroup={(id) => {
+            network.setHiddenGroupIds(network.groups.map((g) => g.id).filter((gid) => gid !== id));
+          }}
+        />
       </div>
       <div className="flex items-center gap-2">
         <Button variant="primary" onClick={onCreatePerson}>
