@@ -33,3 +33,5 @@ docker-compose.*.override.yml
 *.sql.gz
 *.dump
 *.tar
+.next/
+tsconfig.tsbuildinfo
