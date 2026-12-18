@@ -10,6 +10,7 @@ import { PersonSidebar } from "@/features/people/components/PersonSidebar";
 import { PersonFormDialog } from "@/features/people/components/PersonFormDialog";
 import { PersonProfileDialog } from "@/features/people/components/PersonProfileDialog";
 import { RelationshipDialog } from "@/features/relationships/components/RelationshipDialog";
+import { GroupDialog } from "@/features/groups/components/GroupDialog";
 import { initAuth } from "@/shared/api/client";
 
 function Shell() {
@@ -21,6 +22,8 @@ function Shell() {
   const [openRelationship, setOpenRelationship] = useState(false);
   const [editingRelationshipId, setEditingRelationshipId] = useState<string | null>(null);
   const [relationshipPresetFrom, setRelationshipPresetFrom] = useState<string | null>(null);
+  const [openGroup, setOpenGroup] = useState(false);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
 
   useEffect(() => {
     initAuth();
@@ -45,7 +48,10 @@ function Shell() {
       <TopBar
         onCreatePerson={handleCreatePerson}
         onCreateRelationship={handleCreateRelationship}
-        onCreateGroup={() => {}}
+        onCreateGroup={() => {
+          setEditingGroupId(null);
+          setOpenGroup(true);
+        }}
         onFindPath={() => {}}
         onOpenSettings={() => {}}
       />
@@ -59,7 +65,13 @@ function Shell() {
         </div>
       )}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <LeftPanel onCreateGroup={() => {}} onEditGroup={() => {}} onFindPath={() => {}} />
+        <LeftPanel         onCreateGroup={() => {
+          setEditingGroupId(null);
+          setOpenGroup(true);
+        }}
+        onEditGroup={() => {}}
+        onFindPath={() => {}}
+      />
         <main className="relative min-w-0 flex-1 overflow-hidden">
           <GraphCanvas
             onCreatePerson={handleCreatePerson}
@@ -98,6 +110,7 @@ function Shell() {
         onClose={() => setOpenRelationship(false)}
         onSaved={network.refresh}
       />
+      <GroupDialog open={openGroup} groupId={editingGroupId ?? undefined} onClose={() => setOpenGroup(false)} onSaved={network.refresh} />
     </div>
   );
 }
